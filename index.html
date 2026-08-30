@@ -1,619 +1,588 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth bg-black text-white">
+<html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wafi Supri | Vibe Coder & AI Architect</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: { 
-            brand: '#00f3ff', 
-            accent: '#003d40',
-            dark: '#050505', 
-            surface: '#111111', 
-            border: '#222222' 
-          },
-          fontFamily: { 
-            sans: ['Plus Jakarta Sans', 'sans-serif'], 
-            display: ['Teko', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          },
-          animation: {
-            'scroll-x': 'scroll-x 30s linear infinite',
-            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-          },
-          keyframes: {
-            'scroll-x': {
-              '0%': { transform: 'translateX(0)' },
-              '100%': { transform: 'translateX(-50%)' }
-            }
-          }
-        }
-      }
-    }
-  </script>
-  <style>
-    html, body { background-color: #050505; overflow-x: hidden; width: 100%; position: relative; }
-    .glass { background: rgba(17, 17, 17, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
-    .neon-text { text-shadow: 0 0 20px rgba(0, 243, 255, 0.6); }
-    .neon-box { box-shadow: 0 0 20px rgba(0, 243, 255, 0.15); }
-    .bento-card { transition: all 0.3s ease; }
-    .bento-card:hover { transform: translateY(-5px); border-color: rgba(0, 243, 255, 0.4); box-shadow: 0 10px 30px -10px rgba(0, 243, 255, 0.2); }
-    
-    /* Heatmap styles */
-    .heatmap-cell { width: 10px; height: 10px; border-radius: 2px; cursor: pointer; position: relative; flex-shrink: 0; }
-    .heatmap-tooltip {
-      display: none; position: fixed; background: rgba(18,18,18,0.95); border: 1px solid rgba(0,243,255,0.3);
-      color: #e5e5e5; font-family: 'JetBrains Mono', monospace; font-size: 11px;
-      padding: 4px 8px; border-radius: 4px; pointer-events: none; z-index: 9999; white-space: nowrap;
-    }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wafi Supri — Security System Administrator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
 
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-track { background: #050505; }
-    ::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
-  </style>
+  :root {
+    --bg: #070a0d;
+    --bg2: #0c1016;
+    --accent: #00c8f0;
+    --accent2: #6d28d9;
+    --silver: #94a3b8;
+    --silver-light: #cbd5e1;
+    --gold: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #475569;
+    --card: rgba(255,255,255,0.03);
+    --card-hover: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(0,200,240,0.25);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+
+  /* CANVAS */
+  #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.1rem 3rem;
+    background: rgba(7,10,13,0.75); backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: 'Space Mono', monospace; font-size: 1rem; font-weight: 700; color: var(--accent); letter-spacing: 0.12em; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.3s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+  /* SECTIONS */
+  section { position: relative; z-index: 10; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+  /* ── HERO ── */
+  #hero { flex-direction: column; text-align: center; padding-top: 5rem; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'Space Mono', monospace; font-size: 0.72rem;
+    color: var(--accent); letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid rgba(0,200,240,0.25); padding: 0.4rem 1.1rem;
+    border-radius: 2rem; margin-bottom: 1.75rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  .hero-name {
+    font-size: clamp(3.2rem, 8vw, 7.5rem); font-weight: 700;
+    line-height: 1.0; letter-spacing: -0.03em;
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-name .highlight {
+    background: linear-gradient(135deg, var(--accent) 0%, #a78bfa 60%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-role {
+    font-size: clamp(0.95rem, 2.2vw, 1.25rem); color: var(--silver);
+    margin-top: 0.9rem; font-weight: 400; letter-spacing: 0.04em;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-loc {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem;
+    opacity: 0; animation: fadeUp 0.8s 0.85s forwards;
+  }
+  .hero-desc {
+    max-width: 640px; margin: 1.5rem auto 0; color: var(--silver);
+    line-height: 1.75; font-size: 0.97rem;
+    opacity: 0; animation: fadeUp 0.8s 1s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; justify-content: center; margin-top: 2.5rem; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.8s 1.15s forwards;
+  }
+  .btn {
+    padding: 0.75rem 2rem; border-radius: 0.5rem;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+    font-size: 0.9rem; cursor: pointer; text-decoration: none;
+    transition: all 0.3s; display: inline-block;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; border: none; }
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,200,240,0.3); }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: var(--muted); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    animation: bounce 2.5s infinite;
+  }
+  .scroll-hint .line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--accent), transparent); }
+
+  /* SECTION LABEL / TITLE */
+  .section-label { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--accent); letter-spacing: 0.25em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .section-title { font-size: clamp(1.8rem, 4vw, 2.75rem); font-weight: 700; line-height: 1.15; }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── ABOUT ── */
+  #about { padding: 7rem 0; }
+  .about-grid { display: grid; grid-template-columns: 300px 1fr; gap: 5rem; align-items: center; }
+  .about-visual { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; }
+  .avatar-ring {
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(0,200,240,0.18), rgba(109,40,217,0.12), transparent 70%);
+    border: 1px solid rgba(0,200,240,0.2);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .avatar-ring::before {
+    content: ''; position: absolute; inset: -18px; border-radius: 50%;
+    border: 1px dashed rgba(0,200,240,0.12); animation: spinSlow 22s linear infinite;
+  }
+  .avatar-ring::after {
+    content: ''; position: absolute; inset: -36px; border-radius: 50%;
+    border: 1px dashed rgba(109,40,217,0.09); animation: spinSlow 35s linear infinite reverse;
+  }
+  .avatar-text { font-family: 'Space Mono', monospace; font-size: 3.5rem; font-weight: 700; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .contact-pills { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; }
+  .pill { font-family: 'Space Mono', monospace; font-size: 0.72rem; padding: 0.5rem 1rem; border-radius: 0.5rem; background: var(--card); border: 1px solid var(--border); color: var(--silver-light); text-align: center; word-break: break-all; }
+  .about-summary { color: var(--silver); line-height: 1.78; font-size: 0.97rem; }
+  .about-summary + .about-summary { margin-top: 1rem; }
+  .edu-block { margin-top: 1.75rem; background: var(--card); border: 1px solid var(--border); border-radius: 0.85rem; padding: 1.25rem 1.5rem; }
+  .edu-degree { font-weight: 700; font-size: 1rem; }
+  .edu-school { color: var(--accent); font-size: 0.88rem; margin-top: 0.2rem; }
+  .edu-detail { color: var(--muted); font-size: 0.82rem; margin-top: 0.25rem; }
+
+  /* ── SKILLS ── */
+  #skills { padding: 7rem 0; }
+  .skills-header { text-align: center; margin-bottom: 3rem; }
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+  .skill-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 1rem;
+    padding: 1.6rem; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .skill-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+  }
+  .skill-card:hover { background: var(--card-hover); border-color: var(--border-hover); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+  .skill-card:hover::before { transform: scaleX(1); }
+  .skill-cat { font-family: 'Space Mono', monospace; font-size: 0.68rem; color: var(--accent); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 0.75rem; }
+  .skill-icon { font-size: 1.75rem; margin-bottom: 0.75rem; }
+  .skill-name { font-weight: 700; font-size: 1rem; margin-bottom: 0.75rem; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .tag { font-size: 0.7rem; padding: 0.22rem 0.65rem; border-radius: 2rem; background: rgba(0,200,240,0.07); color: var(--accent); border: 1px solid rgba(0,200,240,0.14); font-family: 'Space Mono', monospace; }
+  .tag.purple { background: rgba(109,40,217,0.1); color: #a78bfa; border-color: rgba(109,40,217,0.2); }
+  .tag.silver { background: rgba(148,163,184,0.08); color: var(--silver-light); border-color: rgba(148,163,184,0.15); }
+
+  /* ── EXPERIENCE ── */
+  #experience { padding: 7rem 0; }
+  .exp-header { text-align: center; margin-bottom: 3.5rem; }
+  .timeline { position: relative; max-width: 820px; margin: 0 auto; }
+  .timeline::before {
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--accent) 20%, var(--accent2) 80%, transparent);
+    transform: translateX(-50%);
+  }
+  .tl-item { display: grid; grid-template-columns: 1fr 56px 1fr; margin-bottom: 3rem; align-items: start; }
+  .tl-item:nth-child(odd) .tl-content { grid-column: 1; padding-right: 2rem; text-align: right; }
+  .tl-item:nth-child(odd) .tl-empty { grid-column: 3; }
+  .tl-item:nth-child(even) .tl-content { grid-column: 3; padding-left: 2rem; text-align: left; }
+  .tl-item:nth-child(even) .tl-empty { grid-column: 1; }
+  .tl-dot-wrap { grid-column: 2; display: flex; justify-content: center; padding-top: 0.4rem; }
+  .tl-dot { width: 13px; height: 13px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 14px rgba(0,200,240,0.6); }
+  .tl-period { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+  .tl-role { font-weight: 700; font-size: 1.05rem; }
+  .tl-company { color: var(--silver); font-size: 0.88rem; margin-top: 0.2rem; font-style: italic; }
+  .tl-loc { color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
+  .tl-list { list-style: none; margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .tl-list li { color: var(--silver); font-size: 0.85rem; line-height: 1.55; position: relative; }
+  .tl-item:nth-child(odd) .tl-list li::after { content: '›'; position: absolute; right: -1rem; top: 0; color: var(--accent); font-size: 0.9rem; }
+  .tl-item:nth-child(even) .tl-list li::before { content: '›'; position: absolute; left: -1rem; top: 0; color: var(--accent); font-size: 0.9rem; }
+
+  /* ── CERTS ── */
+  #certs { padding: 7rem 0; }
+  .certs-header { text-align: center; margin-bottom: 3rem; }
+  .certs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+  .cert-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 1rem;
+    padding: 2rem; transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .cert-card::after { content: ''; position: absolute; top: 0; right: 0; width: 80px; height: 80px; background: radial-gradient(circle at 100% 0%, rgba(0,200,240,0.08), transparent 70%); pointer-events: none; }
+  .cert-card:hover { border-color: var(--border-hover); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.35); }
+  .cert-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+  .cert-name { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.35rem; }
+  .cert-issuer { color: var(--accent); font-size: 0.85rem; margin-bottom: 0.2rem; }
+  .cert-meta { color: var(--muted); font-size: 0.8rem; font-family: 'Space Mono', monospace; }
+
+  /* ── CONTACT ── */
+  #contact { padding: 7rem 0; }
+  .contact-inner { text-align: center; max-width: 580px; margin: 0 auto; }
+  .contact-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 1.5rem;
+    padding: 3rem 2.5rem; margin-top: 2rem; position: relative; overflow: hidden;
+  }
+  .contact-card::before { content: ''; position: absolute; top: -60%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(0,200,240,0.04) 0%, transparent 60%); pointer-events: none; }
+  .contact-info { display: flex; flex-direction: column; gap: 0.75rem; margin: 1.75rem 0; }
+  .contact-row { display: flex; align-items: center; justify-content: center; gap: 0.65rem; font-family: 'Space Mono', monospace; font-size: 0.88rem; color: var(--silver-light); }
+  .contact-row .ico { color: var(--accent); }
+  .contact-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+  /* FOOTER */
+  footer { position: relative; z-index: 10; text-align: center; padding: 2rem; color: var(--muted); font-size: 0.78rem; border-top: 1px solid var(--border); }
+
+  /* KEYFRAMES */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  @keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(9px); } }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.8); } }
+
+  /* RESPONSIVE */
+  @media (max-width: 820px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { gap: 1rem; }
+    .nav-links a { font-size: 0.75rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; text-align: center; }
+    .about-visual { display: none; }
+    .timeline::before { left: 16px; }
+    .tl-item { grid-template-columns: 34px 1fr; }
+    .tl-item:nth-child(odd) .tl-content,
+    .tl-item:nth-child(even) .tl-content { grid-column: 2; padding: 0 0 0 1rem; text-align: left; }
+    .tl-dot-wrap { grid-column: 1; }
+    .tl-empty { display: none; }
+    .tl-item:nth-child(odd) .tl-list li::after { display: none; }
+  }
+</style>
 </head>
-<body class="font-sans antialiased text-neutral-300 selection:bg-brand selection:text-dark">
+<body>
 
-  <!-- Background effect -->
-  <div class="fixed inset-0 z-[-1] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand/10 via-dark to-dark pointer-events-none"></div>
+<canvas id="bg-canvas"></canvas>
 
-  <!-- Navbar -->
-  <nav class="fixed top-0 w-full z-50 glass border-b border-white/5 px-6 py-4">
-     <div class="max-w-7xl mx-auto flex justify-between items-center">
-        <a href="#" class="font-display text-4xl font-bold tracking-widest text-white hover:text-brand transition">WFSPR<span class="text-brand">.</span></a>
-        <div class="hidden md:flex gap-8 font-sans text-xs font-bold uppercase tracking-widest text-neutral-400">
-           <a href="#hero" class="hover:text-brand transition">Profile</a>
-           <a href="#arsenal" class="hover:text-brand transition">Arsenal</a>
-           <a href="#highlights" class="hover:text-brand transition">Highlights</a>
-           <a href="#stats" class="hover:text-brand transition">Stats</a>
-           <a href="#contact" class="hover:text-brand transition">Contact</a>
+<nav>
+  <div class="nav-logo">WS</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#certs">Certs</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-badge"><span></span> Open to opportunities</div>
+    <h1 class="hero-name">Wafi<br/><span class="highlight">Supri</span></h1>
+    <p class="hero-role">Security System Associate &nbsp;·&nbsp; CCTV &amp; IT Professional</p>
+    <p class="hero-loc">📍 Brunei Darussalam</p>
+    <p class="hero-desc">Experienced CCTV Associate at Brunei Fertilizer Industries with 3+ years in industrial, physical &amp; logical security systems. BSc Computer Science · CSE Certified · Bridging security operations and software development.</p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-primary">Get in Touch</a>
+      <a href="#experience" class="btn btn-outline">View Experience</a>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>scroll</span><div class="line"></div></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="avatar-ring"><div class="avatar-text">WS</div></div>
+        <div class="contact-pills">
+          <div class="pill">✉ wafi.supri@outlook.com</div>
+          <div class="pill">📞 +673-8901-909</div>
+          <div class="pill">🌏 Brunei Darussalam</div>
+          <div class="pill">💼 linkedin.com/in/wafisupri</div>
         </div>
-        <a href="#contact" class="hidden md:inline-flex items-center gap-2 px-4 py-2 border border-brand/50 text-brand font-bold text-xs uppercase tracking-widest hover:bg-brand hover:text-dark transition">
-           Recruit <i data-lucide="arrow-right" class="w-4 h-4"></i>
-        </a>
-     </div>
-  </nav>
-
-  <!-- Hero Section -->
-  <section id="hero" class="relative min-h-screen flex items-end justify-center pt-24 overflow-hidden border-b border-white/10">
-    
-    <!-- Huge background text -->
-    <div class="absolute top-[40%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center z-0 pointer-events-none select-none flex flex-col leading-[0.7]">
-       <span class="font-display text-[24vw] md:text-[22vw] font-bold text-white/[0.08] uppercase tracking-tighter">VIBE CODER</span>
-       <span class="font-display text-[24vw] md:text-[22vw] font-bold text-brand/[0.12] uppercase tracking-tighter mix-blend-screen">ARCHITECT</span>
-    </div>
-
-    <!-- The "Player" Image -->
-    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-[60vh] sm:h-[75vh] md:h-[85vh] z-10 flex justify-center items-end">
-       <!-- Gradient fade at bottom -->
-       <div class="absolute inset-0 bg-gradient-to-t from-dark via-transparent to-transparent z-20"></div>
-       <img src="Wafi_Supri_nobg.png" alt="Wafi Supri" class="object-cover object-top w-[90%] md:w-[70%] h-full rounded-t-3xl border-t border-x border-white/10 grayscale-[50%] contrast-125 brightness-90 hover:grayscale-0 transition-all duration-700 relative z-10" />
-    </div>
-
-    <!-- Foreground Info -->
-    <div class="relative z-30 w-full max-w-7xl mx-auto px-6 pb-12 flex flex-col md:flex-row items-end justify-between gap-8">
-       <!-- Left Side: Identity -->
-       <div class="space-y-4 max-w-lg mb-8 md:mb-0">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand/50 bg-brand/10 text-brand text-xs font-bold uppercase tracking-widest backdrop-blur-md">
-             <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span> Active Status
-          </div>
-          <h1 class="font-display text-6xl md:text-8xl lg:text-9xl font-bold text-white leading-[0.8] tracking-tight drop-shadow-2xl">
-             WAFI <br/>
-             <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-blue-500 neon-text">SUPRI</span>
-          </h1>
-          <p class="text-neutral-300 font-medium text-lg leading-relaxed pt-2">
-             Security Systems Administrator & CompSci Graduate.<br/>Building 1-Person Company Systems &<br/>orchestrating autnomous AI workflows
-          </p>
-          <img src="E-Signature - AAWPMS.png" alt="Signature" class="h-20 opacity-90 invert pt-4 drop-shadow-xl pointer-events-none" />
-       </div>
-
-       <!-- Right Side: Key Stats / Tags -->
-       <div class="flex flex-col gap-4 w-full md:w-auto">
-          <div class="glass p-5 rounded-xl border border-white/10 backdrop-blur-md flex items-center justify-between gap-8 hover:border-brand/50 transition">
-             <div>
-                <div class="text-[10px] font-bold uppercase tracking-widest text-brand mb-1">Position</div>
-                <div class="text-xl font-display tracking-wide text-white">Full-Stack / AI Ops</div>
-             </div>
-             <i data-lucide="crosshair" class="w-6 h-6 text-neutral-500"></i>
-          </div>
-          <div class="glass p-5 rounded-xl border border-white/10 backdrop-blur-md flex items-center justify-between gap-8 hover:border-brand/50 transition">
-             <div>
-                <div class="text-[10px] font-bold uppercase tracking-widest text-brand mb-1">Base</div>
-                <div class="text-xl font-display tracking-wide text-white">Brunei Darussalam</div>
-             </div>
-             <i data-lucide="map-pin" class="w-6 h-6 text-neutral-500"></i>
-          </div>
-          <div class="glass p-5 rounded-xl border border-white/10 backdrop-blur-md flex items-center justify-between gap-8 hover:border-brand/50 transition">
-             <div>
-                <div class="text-[10px] font-bold uppercase tracking-widest text-brand mb-1">Experience</div>
-                <div class="text-xl font-display tracking-wide text-white">8+ Years</div>
-             </div>
-             <i data-lucide="zap" class="w-6 h-6 text-neutral-500"></i>
-          </div>
-       </div>
-    </div>
-  </section>
-
-  <!-- Marquee: Logos -->
-  <section class="py-6 border-b border-white/5 bg-white/[0.02] overflow-hidden">
-    <div class="flex w-[200%] animate-scroll-x hover:[animation-play-state:paused]">
-      <!-- Double the content for seamless loop -->
-      <div class="flex w-1/2 justify-around items-center px-4">
-         <img src="https://cdn.simpleicons.org/typescript/white" alt="TypeScript" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/python/white" alt="Python" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/react/white" alt="React" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/nextdotjs/white" alt="Next.js" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/tailwindcss/white" alt="Tailwind" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/nodedotjs/white" alt="Node.js" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="openai-white.svg" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" alt="OpenAI" />
-         <img src="https://cdn.simpleicons.org/anthropic/white" alt="Anthropic" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/googlegemini/white" alt="Gemini" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/vercel/white" alt="Vercel" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/github/white" alt="GitHub" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/docker/white" alt="Docker" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
       </div>
-      <div class="flex w-1/2 justify-around items-center px-4">
-         <img src="https://cdn.simpleicons.org/typescript/white" alt="TypeScript" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/python/white" alt="Python" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/react/white" alt="React" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/nextdotjs/white" alt="Next.js" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/tailwindcss/white" alt="Tailwind" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/nodedotjs/white" alt="Node.js" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="openai-white.svg" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" alt="OpenAI" />
-         <img src="https://cdn.simpleicons.org/anthropic/white" alt="Anthropic" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/googlegemini/white" alt="Gemini" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/vercel/white" alt="Vercel" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/github/white" alt="GitHub" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
-         <img src="https://cdn.simpleicons.org/docker/white" alt="Docker" class="h-8 md:h-10 opacity-40 hover:opacity-100 hover:scale-110 transition-all" />
+      <div>
+        <p class="section-label reveal">About Me</p>
+        <h2 class="section-title reveal">Security-first.<br/>Systems-driven.</h2>
+        <p class="about-summary reveal">
+          Experienced CCTV Associate at Brunei Fertilizer Industries (BFI) Sdn. Bhd. with over three years in managing &amp; implementing industrial, physical &amp; logical security systems projects. Provides technical support &amp; assistance to ensure safety &amp; efficiency.
+        </p>
+        <p class="about-summary reveal">
+          Previous experience as an IT Officer at the E-Government National Centre (EGNC) developed strong skills in databases, SharePoint, &amp; web development. Committed to leveraging expertise in CCTV &amp; security systems while continuously growing in software and IT.
+        </p>
+        <div class="edu-block reveal">
+          <div class="edu-degree">BSc (Hons) Computer Science — 2:2 (Lower Second-Class Honours)</div>
+          <div class="edu-school">University of Chester &nbsp;·&nbsp; via Laksamana College of Business, Brunei</div>
+          <div class="edu-detail">Sep 2016 – Dec 2018 &nbsp;·&nbsp; Awarded: April 2019 &nbsp;·&nbsp; Full-time</div>
+          <div class="edu-detail" style="margin-top:.5rem;color:#94a3b8;">
+            Key modules: Advanced Systems Analysis &amp; Design (70%) · Managing a Web-based Environment (58%) ·
+            Computer Systems &amp; Networks (55%) · Database Principles &amp; Practice ·
+            Website Production &amp; Development · Dissertation
+          </div>
+        </div>
+        <div class="edu-block reveal" style="margin-top:1rem;">
+          <div class="edu-degree">Pearson BTEC Level 5 HND Diploma — Computing &amp; Systems Development (QCF)</div>
+          <div class="edu-school">Laksamana College of Business &nbsp;·&nbsp; Brunei</div>
+          <div class="edu-detail">Awarded: August 2016 &nbsp;·&nbsp; Grade Pass &nbsp;·&nbsp; Regulated by Ofqual</div>
+          <div class="edu-detail" style="margin-top:.5rem;color:#94a3b8;">
+            Key modules: Web Applications Development · Network Security · IT Security Management ·
+            Systems Analysis &amp; Design · Database Design · Networking Technologies · Programming in Java
+          </div>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- THE ARSENAL (Bento Grid) -->
-  <section id="arsenal" class="py-24 max-w-7xl mx-auto px-6 space-y-12">
-     <div class="flex flex-col md:flex-row justify-between items-end gap-6 border-b border-white/10 pb-6">
-        <div>
-           <div class="text-brand font-mono text-sm uppercase tracking-widest mb-2">// Equipment</div>
-           <h2 class="font-display text-7xl font-bold text-white uppercase leading-none">The Arsenal</h2>
-        </div>
-        <p class="text-neutral-400 max-w-md text-right hidden md:block">
-           A curated loadout of languages, frameworks,<br/>& autnomous agent toolings designed for<br/>high-leverage execution.
-        </p>
-     </div>
-
-     <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
-        
-        <!-- AI & Agent Toolings (Large Span) -->
-        <div class="md:col-span-12 glass p-8 rounded-3xl bento-card relative overflow-hidden group">
-           <div class="absolute -right-20 -top-20 w-64 h-64 bg-brand/10 blur-[100px] rounded-full group-hover:bg-brand/20 transition-all duration-700"></div>
-           <div class="relative z-10 flex flex-col gap-6">
-              <div>
-                 <div class="flex items-center gap-3 mb-4">
-                    <div class="p-2 bg-white/5 rounded-lg border border-white/10"><i data-lucide="bot" class="w-6 h-6 text-brand"></i></div>
-                    <h3 class="font-display text-2xl md:text-3xl font-bold text-white tracking-wide uppercase">AI &amp; Agent Toolings</h3>
-                 </div>
-                 <p class="text-neutral-400 mb-8 max-w-lg">Custom skills, multi-agent swarms, and OpenAI-compatible routing for 300+ models. Orchestrating intelligence into workflows.</p>
-              </div>
-              <div class="grid grid-cols-3 sm:grid-cols-5 gap-4">
-                 <div class="flex flex-col items-center gap-2 p-3 bg-dark/50 rounded-xl border border-white/5 hover:border-brand/40 transition">
-                    <img src="openai-cyan.svg" class="w-8 h-8" alt="OpenAI" />
-                    <span class="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">OpenAI</span>
-                 </div>
-                 <div class="flex flex-col items-center gap-2 p-3 bg-dark/50 rounded-xl border border-white/5 hover:border-brand/40 transition">
-                    <img src="https://cdn.simpleicons.org/anthropic/00f3ff" class="w-8 h-8" />
-                    <span class="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">Claude</span>
-                 </div>
-                 <div class="flex flex-col items-center gap-2 p-3 bg-dark/50 rounded-xl border border-white/5 hover:border-brand/40 transition">
-                    <img src="https://cdn.simpleicons.org/googlegemini/00f3ff" class="w-8 h-8" />
-                    <span class="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">Gemini</span>
-                 </div>
-                 <div class="flex flex-col items-center gap-2 p-3 bg-dark/50 rounded-xl border border-white/5 hover:border-brand/40 transition">
-                    <i data-lucide="route" class="w-8 h-8 text-brand"></i>
-                    <span class="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">9Router</span>
-                 </div>
-                 <div class="flex flex-col items-center gap-2 p-3 bg-dark/50 rounded-xl border border-white/5 hover:border-brand/40 transition">
-                    <i data-lucide="cpu" class="w-8 h-8 text-brand"></i>
-                    <span class="text-[10px] font-mono text-neutral-400 uppercase tracking-widest">Composio</span>
-                 </div>
-              </div>
-           </div>
-        </div>
-
-        <!-- Certifications -->
-        <div class="md:col-span-12 glass p-8 rounded-3xl bento-card">
-           <div class="flex items-center gap-3 mb-6">
-              <div class="p-2 bg-white/5 rounded-lg border border-white/10"><i data-lucide="award" class="w-6 h-6 text-brand"></i></div>
-              <h3 class="font-display text-2xl md:text-3xl font-bold text-white tracking-wide uppercase">Certifications</h3>
-           </div>
-           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="flex items-center gap-4 p-3 bg-dark/50 rounded-xl border border-white/5">
-                 <div class="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center border border-brand/30 shrink-0">
-                    <i data-lucide="shield-check" class="w-5 h-5 text-brand"></i>
-                 </div>
-                 <div>
-                    <div class="font-bold text-white text-sm">ICS-100 &amp; ICS-200</div>
-                    <div class="text-xs text-neutral-400">Incident Command</div>
-                 </div>
-              </div>
-              <div class="flex items-center gap-4 p-3 bg-dark/50 rounded-xl border border-white/5">
-                 <div class="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center border border-brand/30 shrink-0">
-                    <i data-lucide="anchor" class="w-5 h-5 text-brand"></i>
-                 </div>
-                 <div>
-                    <div class="font-bold text-white text-sm">ISPS &amp; PFSP</div>
-                    <div class="text-xs text-neutral-400">Port Facility Security</div>
-                 </div>
-              </div>
-              <div class="flex items-center gap-4 p-3 bg-dark/50 rounded-xl border border-white/5">
-                 <div class="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center border border-brand/30 shrink-0">
-                    <i data-lucide="activity" class="w-5 h-5 text-brand"></i>
-                 </div>
-                 <div>
-                    <div class="font-bold text-white text-sm">ISO 45001:2018</div>
-                    <div class="text-xs text-neutral-400">HSSE OHSMS</div>
-                 </div>
-              </div>
-              <div class="flex items-center gap-4 p-3 bg-dark/50 rounded-xl border border-white/5">
-                 <div class="w-10 h-10 rounded-full bg-brand/10 flex items-center justify-center border border-brand/30 shrink-0">
-                    <i data-lucide="video" class="w-5 h-5 text-brand"></i>
-                 </div>
-                 <div>
-                    <div class="font-bold text-white text-sm">CCTV Expert (CSE)</div>
-                    <div class="text-xs text-neutral-400">IIPD Global</div>
-                 </div>
-              </div>
-           </div>
-        </div>
-
-     <!-- Languages -->
-        <div class="md:col-span-4 glass p-8 rounded-3xl bento-card flex flex-col justify-between">
-           <div>
-              <div class="flex items-center gap-3 mb-4">
-                 <div class="p-2 bg-white/5 rounded-lg border border-white/10"><i data-lucide="code-2" class="w-6 h-6 text-brand"></i></div>
-                 <h3 class="font-display text-2xl md:text-3xl font-bold text-white tracking-wide uppercase">Languages</h3>
-              </div>
-           </div>
-           <div class="grid grid-cols-2 gap-3 mt-4">
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/typescript/3178C6" class="w-10 h-10 grayscale group-hover:grayscale-0 transition"/>
-                 <span class="font-mono text-xs font-bold text-white text-center">TypeScript</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/python/3776AB" class="w-10 h-10 grayscale group-hover:grayscale-0 transition"/>
-                 <span class="font-mono text-xs font-bold text-white text-center">Python</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/javascript/F7DF1E" class="w-10 h-10 grayscale group-hover:grayscale-0 transition"/>
-                 <span class="font-mono text-xs font-bold text-white text-center">JavaScript</span>
-              </div>
-           </div>
-        </div>
-
-        <!-- Frameworks -->
-        <div class="md:col-span-4 glass p-8 rounded-3xl bento-card flex flex-col justify-between">
-           <div>
-              <div class="flex items-center gap-3 mb-4">
-                 <div class="p-2 bg-white/5 rounded-lg border border-white/10"><i data-lucide="layers" class="w-6 h-6 text-brand"></i></div>
-                 <h3 class="font-display text-2xl md:text-3xl font-bold text-white tracking-wide uppercase">Frameworks</h3>
-              </div>
-           </div>
-           <div class="grid grid-cols-2 gap-3 mt-4">
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/react/61DAFB" class="w-10 h-10 grayscale group-hover:grayscale-0 transition"/>
-                 <span class="font-mono text-xs font-bold text-white text-center">React</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/nextdotjs/white" class="w-10 h-10 grayscale group-hover:grayscale-0 transition"/>
-                 <span class="font-mono text-xs font-bold text-white text-center">Next.js</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/tailwindcss/06B6D4" class="w-10 h-10 grayscale group-hover:grayscale-0 transition"/>
-                 <span class="font-mono text-xs font-bold text-white text-center">Tailwind</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/nodedotjs/339933" class="w-10 h-10 grayscale group-hover:grayscale-0 transition"/>
-                 <span class="font-mono text-xs font-bold text-white text-center">Node.js</span>
-              </div>
-           </div>
-        </div>
-
-        <!-- Platforms -->
-        <div class="md:col-span-4 glass p-8 rounded-3xl bento-card flex flex-col justify-between">
-           <div>
-              <div class="flex items-center gap-3 mb-4">
-                 <div class="p-2 bg-white/5 rounded-lg border border-white/10"><i data-lucide="server" class="w-6 h-6 text-brand"></i></div>
-                 <h3 class="font-display text-2xl md:text-3xl font-bold text-white tracking-wide uppercase">Platforms</h3>
-              </div>
-           </div>
-           <div class="grid grid-cols-2 gap-3 mt-4">
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/vercel/white" class="w-10 h-10 opacity-70 group-hover:opacity-100 transition" />
-                 <span class="font-mono text-xs font-bold text-white opacity-70 group-hover:opacity-100 transition text-center">Vercel</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/github/white" class="w-10 h-10 opacity-70 group-hover:opacity-100 transition" />
-                 <span class="font-mono text-xs font-bold text-white opacity-70 group-hover:opacity-100 transition text-center">GitHub</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/docker/2496ED" class="w-10 h-10 grayscale group-hover:grayscale-0 transition" />
-                 <span class="font-mono text-xs font-bold text-white opacity-70 group-hover:opacity-100 transition text-center">Docker</span>
-              </div>
-              <div class="flex flex-col items-center justify-center gap-3 p-4 bg-white/5 rounded-xl border border-white/5 hover:bg-white/10 transition group aspect-square">
-                 <img src="https://cdn.simpleicons.org/sqlite/003B57" class="w-10 h-10 grayscale group-hover:grayscale-0 transition" />
-                 <span class="font-mono text-xs font-bold text-white opacity-70 group-hover:opacity-100 transition text-center">SQLite</span>
-              </div>
-           </div>
-        </div>
-
-        </div>
-  </section>
-
-  <!-- HIGHLIGHTS / SELECTED SHIPS -->
-  <section id="highlights" class="py-24 max-w-7xl mx-auto px-6 space-y-12">
-     <div class="flex flex-col justify-center items-center gap-2 border-b border-white/10 pb-10 text-center">
-        <div class="text-brand font-mono text-sm uppercase tracking-widest">// Portfolio</div>
-        <h2 class="font-display text-7xl font-bold text-white uppercase leading-none">Selected Ships</h2>
-        <p class="text-neutral-400 max-w-lg mt-4">
-           A collection of high-leverage solo projects, gateways,<br/>& AI toolchains built for real-world impact.
-        </p>
-     </div>
-
-     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <!-- Project 1 -->
-        <div class="glass p-8 rounded-3xl bento-card flex flex-col justify-between group">
-           <div>
-              <div class="flex justify-between items-start mb-4">
-                 <h3 class="font-display text-4xl font-bold text-white uppercase group-hover:text-brand transition">ocr-wbt</h3>
-                 <span class="px-3 py-1 bg-brand/10 text-brand font-mono text-[10px] font-bold uppercase tracking-widest rounded-full border border-brand/20">PWA &middot; Vision AI</span>
-              </div>
-              <p class="text-neutral-400 text-sm leading-relaxed mb-6">Mobile-first PWA that digitizes handwritten<br/>BFI Safety Walkabout attendance sheets.<br/><br/>Snap a photo &rarr; on-device OCR &rarr; editable review table &rarr; CSV/XLSX export.<br/>Zero backend, zero API keys, runs in the browser.</p>
-           </div>
-           <div class="space-y-4">
-              <div class="flex flex-wrap gap-2">
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">Tesseract.js</span>
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">React</span>
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">Dexie</span>
-              </div>
-              <a href="https://ocr-wbt.vercel.app" target="_blank" class="inline-flex items-center gap-2 text-xs font-bold font-mono text-white group-hover:text-brand transition">
-                 ocr-wbt.vercel.app <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </a>
-           </div>
-        </div>
-
-        <!-- Project 2 -->
-        <div class="glass p-8 rounded-3xl bento-card flex flex-col justify-between group">
-           <div>
-              <div class="flex justify-between items-start mb-4">
-                 <h3 class="font-display text-4xl font-bold text-white uppercase group-hover:text-brand transition">freellm</h3>
-                 <span class="px-3 py-1 bg-brand/10 text-brand font-mono text-[10px] font-bold uppercase tracking-widest rounded-full border border-brand/20">Gateway &middot; OSS</span>
-              </div>
-              <p class="text-neutral-400 text-sm leading-relaxed mb-6">OpenAI-compatible LLM gateway routing across<br/>8 providers & 32+ models — all free.<br/>Automatic failover on 429/5xx.<br/>Provides ~450 free requests/min with stacked keys.</p>
-           </div>
-           <div class="space-y-4">
-              <div class="flex flex-wrap gap-2">
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">TypeScript</span>
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">Docker</span>
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">Express 5</span>
-              </div>
-              <a href="https://github.com/wafisupri/freellm" target="_blank" class="inline-flex items-center gap-2 text-xs font-bold font-mono text-white group-hover:text-brand transition">
-                 github.com/wafisupri/freellm <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </a>
-           </div>
-        </div>
-
-        <!-- Project 3 -->
-        <div class="glass p-8 rounded-3xl bento-card flex flex-col justify-between group">
-           <div>
-              <div class="flex justify-between items-start mb-4">
-                 <h3 class="font-display text-4xl font-bold text-white uppercase group-hover:text-brand transition">wbt-cc</h3>
-                 <span class="px-3 py-1 bg-brand/10 text-brand font-mono text-[10px] font-bold uppercase tracking-widest rounded-full border border-brand/20">Data Portal</span>
-              </div>
-              <p class="text-neutral-400 text-sm leading-relaxed mb-6">Static single-page portal presenting<br/>BFI CARE Card & Safety Walkabout records.<br/>Features heatmaps, export, embedded form,s & zero build toolchain.<br/>Data sourced from Excel via PowerShell.</p>
-           </div>
-           <div class="space-y-4">
-              <div class="flex flex-wrap gap-2">
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">Vanilla HTML/JS</span>
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">PowerShell</span>
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">Vercel</span>
-              </div>
-              <a href="https://github.com/wafisupri/wbt-cc" target="_blank" class="inline-flex items-center gap-2 text-xs font-bold font-mono text-white group-hover:text-brand transition">
-                 github.com/wafisupri/wbt-cc <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </a>
-           </div>
-        </div>
-
-        <!-- Project 4 -->
-        <div class="glass p-8 rounded-3xl bento-card flex flex-col justify-between group">
-           <div>
-              <div class="flex justify-between items-start mb-4">
-                 <h3 class="font-display text-4xl font-bold text-white uppercase group-hover:text-brand transition">ws321bcb</h3>
-                 <span class="px-3 py-1 bg-brand/10 text-brand font-mono text-[10px] font-bold uppercase tracking-widest rounded-full border border-brand/20">Governance</span>
-              </div>
-              <p class="text-neutral-400 text-sm leading-relaxed mb-6">Employee lifecycle governance dashboard for<br/>BFI onboarding/offboarding processes.<br/>Single-file HTML with light/dark theme, tab navigation,<br/>& client-side OOXML export (hand-rolled ZIP/CRC-32).</p>
-           </div>
-           <div class="space-y-4">
-              <div class="flex flex-wrap gap-2">
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">Single-file HTML</span>
-                 <span class="px-2 py-1 bg-white/5 rounded text-[10px] font-mono text-neutral-300">OOXML</span>
-              </div>
-              <a href="https://github.com/wafisupri/ws321bcb" target="_blank" class="inline-flex items-center gap-2 text-xs font-bold font-mono text-white group-hover:text-brand transition">
-                 github.com/wafisupri/ws321bcb <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </a>
-           </div>
-        </div>
-
-     </div>
-  </section>
-
-  <!-- PERFORMANCE STATS -->
-  <section id="stats" class="py-24 max-w-7xl mx-auto px-6 border-t border-white/5">
-    <div class="glass p-10 rounded-3xl border border-white/10 space-y-8 relative overflow-hidden bento-card">
-        <div class="absolute -top-32 -right-32 w-96 h-96 bg-brand/20 blur-[120px] rounded-full pointer-events-none"></div>
-        <div class="flex flex-col md:flex-row items-start md:items-end justify-between relative z-10 gap-4">
-           <div>
-              <div class="text-brand font-mono text-sm uppercase tracking-widest mb-2">// Metrics</div>
-              <h3 class="font-display text-6xl font-bold text-white uppercase leading-none">Performance Log</h3>
-              <p class="text-neutral-400 text-sm mt-2">GitHub commit activity over the last 12 months</p>
-           </div>
-           <div class="flex items-center gap-2 text-xs font-mono text-neutral-500 bg-dark/50 px-4 py-2 rounded-lg border border-white/5">
-             Less
-             <span class="w-3 h-3 rounded-sm" style="background:#111;border:1px solid rgba(255,255,255,0.1)"></span>
-             <span class="w-3 h-3 rounded-sm" style="background:#003d40"></span>
-             <span class="w-3 h-3 rounded-sm" style="background:#006670"></span>
-             <span class="w-3 h-3 rounded-sm" style="background:#00a8b5"></span>
-             <span class="w-3 h-3 rounded-sm" style="background:#00f3ff; box-shadow: 0 0 10px rgba(0,243,255,0.4)"></span>
-             More
-           </div>
-        </div>
-        
-        <div style="overflow-x:auto;" class="relative z-10 pb-4 custom-scrollbar">
-           <div id="heatmap-container" style="display:flex; flex-direction:row; gap:4px; align-items:flex-start; min-width:max-content; padding-top: 20px;"></div>
-        </div>
-        <div id="heatmap-tooltip" class="heatmap-tooltip"></div>
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="skills-header">
+      <p class="section-label reveal">Capabilities</p>
+      <h2 class="section-title reveal">Skills &amp; Expertise</h2>
     </div>
-  </section>
-
-  <!-- CONTACT / FOOTER -->
-  <footer id="contact" class="mt-12 border-t border-white/10 bg-[#020202] py-24 relative overflow-hidden">
-     <!-- Massive watermark -->
-     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center z-0 pointer-events-none select-none">
-        <span class="font-display text-[20vw] font-bold text-white/[0.02] uppercase tracking-tighter">CONTACT</span>
-     </div>
-
-     <div class="max-w-4xl mx-auto px-6 space-y-12 relative z-10 text-center">
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand/50 bg-brand/10 text-brand text-xs font-bold uppercase tracking-widest backdrop-blur-md mb-4">
-           Open to Work
+    <div class="skills-grid">
+      <div class="skill-card reveal">
+        <div class="skill-cat">Security</div>
+        <div class="skill-icon">🛡️</div>
+        <div class="skill-name">Physical Security</div>
+        <div class="skill-tags">
+          <span class="tag">Bomb &amp; IED Threat</span>
+          <span class="tag">Fire Safety</span>
+          <span class="tag">Incident Reporting</span>
+          <span class="tag">ISPS Awareness</span>
+          <span class="tag">PFSP</span>
         </div>
-        <h2 class="font-display text-6xl md:text-8xl font-bold text-white uppercase leading-none drop-shadow-2xl">
-           Let's <span class="text-brand">Construct.</span>
-        </h2>
-        <p class="text-neutral-400 max-w-xl mx-auto text-lg">
-           <em>Available</em><br/>for high-leverage solo projects, AI integration architecture,<br/>internal tooling, & automation workflows.
-        </p>
-        
-        <div class="flex justify-center gap-6 pt-8">
-           <a href="https://github.com/wafisupri" target="_blank" class="p-5 glass rounded-2xl hover:bg-white hover:text-dark transition-all duration-300 group border border-white/10 hover:border-white">
-              <img src="https://cdn.simpleicons.org/github/white" class="w-8 h-8 group-hover:invert transition-all duration-300" />
-           </a>
-           <a href="https://linkedin.com/in/wafisupri" target="_blank" class="p-5 glass rounded-2xl hover:bg-[#0A66C2] hover:text-white transition-all duration-300 group border border-white/10 hover:border-[#0A66C2]">
-              <img src="linkedin-white.svg" class="w-8 h-8 opacity-70 hover:opacity-100 transition-all duration-300" alt="LinkedIn" />
-           </a>
-           <a href="mailto:wafi.supri@outlook.com" class="p-5 glass rounded-2xl hover:bg-[#0078D4] hover:text-white transition-all duration-300 group border border-white/10 hover:border-[#0078D4]">
-              <i data-lucide="mail" class="w-8 h-8 transition-all duration-300"></i>
-           </a>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-cat">Industrial</div>
+        <div class="skill-icon">🏭</div>
+        <div class="skill-name">Industrial Safety</div>
+        <div class="skill-tags">
+          <span class="tag purple">ICS-100</span>
+          <span class="tag purple">ICS-200</span>
+          <span class="tag purple">IMIST</span>
+          <span class="tag purple">ISO 45001:2018</span>
+          <span class="tag purple">OFF-7/5605</span>
+          <span class="tag purple">Risk &amp; Compliance</span>
         </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-cat">Computing</div>
+        <div class="skill-icon">💻</div>
+        <div class="skill-name">IT &amp; Software</div>
+        <div class="skill-tags">
+          <span class="tag">Azure</span>
+          <span class="tag">Cloud</span>
+          <span class="tag">GitHub</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">MSSQL</span>
+          <span class="tag">Power BI</span>
+          <span class="tag">SharePoint</span>
+          <span class="tag">VMware</span>
+        </div>
+      </div>
+      <div class="skill-card reveal">
+        <div class="skill-cat">Surveillance</div>
+        <div class="skill-icon">📹</div>
+        <div class="skill-name">CCTV &amp; Surveillance</div>
+        <div class="skill-tags">
+          <span class="tag silver">HCP</span>
+          <span class="tag silver">IMOU-Life</span>
+          <span class="tag silver">iVMS-4200</span>
+          <span class="tag silver">JWM Guard Tour</span>
+          <span class="tag silver">Smart PSS</span>
+          <span class="tag silver">LucidChart</span>
+          <span class="tag silver">Trello</span>
+          <span class="tag silver">Visual Studio</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        <p class="text-xs font-bold text-neutral-600 tracking-widest uppercase mt-16 font-mono">
-           wafisupri © <span id="year"></span> — Built with Vibe
-        </p>
-     </div>
-  </footer>
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="exp-header">
+      <p class="section-label reveal">Career</p>
+      <h2 class="section-title reveal">Experience Timeline</h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item reveal">
+        <div class="tl-content">
+          <div class="tl-period">2022 – Present</div>
+          <div class="tl-role">CCTV Associate</div>
+          <div class="tl-company">Brunei Fertilizer Industries (BFI) Sdn. Bhd.</div>
+          <div class="tl-loc">📍 Brunei</div>
+          <ul class="tl-list">
+            <li>Managing &amp; implementing security systems</li>
+            <li>Providing technical support &amp; assistance</li>
+            <li>Generating security reports &amp; logs</li>
+            <li>Performing health checks &amp; maintenance</li>
+          </ul>
+        </div>
+        <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+        <div class="tl-empty"></div>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-empty"></div>
+        <div class="tl-dot-wrap"><div class="tl-dot"></div></div>
+        <div class="tl-content">
+          <div class="tl-period">2020 – 2022</div>
+          <div class="tl-role">I-Ready IT Officer</div>
+          <div class="tl-company">E-Government National Centre (EGNC)</div>
+          <div class="tl-loc">📍 Brunei</div>
+          <ul class="tl-list">
+            <li>Providing support for tenants</li>
+            <li>Hosting &amp; debugging tenant sites</li>
+            <li>Setting up &amp; deploying new sites</li>
+            <li>Helping with website migrations</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <script>
-    lucide.createIcons();
-    document.getElementById('year').textContent = new Date().getFullYear();
+<!-- CERTS -->
+<section id="certs">
+  <div class="container">
+    <div class="certs-header">
+      <p class="section-label reveal">Credentials</p>
+      <h2 class="section-title reveal">Certifications</h2>
+    </div>
+    <div class="certs-grid">
+      <div class="cert-card reveal">
+        <div class="cert-icon">📡</div>
+        <div class="cert-name">Motorola Radio Maintenance</div>
+        <div class="cert-issuer">Technics Communication &amp; Electronics</div>
+        <div class="cert-meta">October 2025 &nbsp;·&nbsp; Brunei</div>
+      </div>
+      <div class="cert-card reveal">
+        <div class="cert-icon">🎖️</div>
+        <div class="cert-name">CCTV &amp; Security Systems Expert (CSE)</div>
+        <div class="cert-issuer">Institute of Innovation &amp; Professional Development (IIPD Global)</div>
+        <div class="cert-meta">13–19 Nov 2022 &nbsp;·&nbsp; Dubai, UAE &nbsp;·&nbsp; 40 Hours</div>
+        <div style="color:var(--muted);font-size:.78rem;margin-top:.4rem;font-family:'Space Mono',monospace;">KHDA Attested &nbsp;·&nbsp; Permit No: 627873</div>
+      </div>
+      <div class="cert-card reveal">
+        <div class="cert-icon">⚓</div>
+        <div class="cert-name">Port Facility Security Plan (PFSP) Familiarisation</div>
+        <div class="cert-issuer">Bureau Veritas (B) Sdn Bhd</div>
+        <div class="cert-meta">12 July 2022 &nbsp;·&nbsp; Online &nbsp;·&nbsp; Cert No: BV/BFI/ISPS/PFSP/12</div>
+        <div style="color:var(--muted);font-size:.78rem;margin-top:.4rem;font-family:'Space Mono',monospace;">IMO ISPS Code compliant · Maritime Security</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-    // ── HEATMAP LOGIC ────────────────────────────────────────────────────────
-    (function() {
-      const DATA = [["2025-08-15","0"],["2025-08-16","0"],["2025-08-17","0"],["2025-08-18","0"],["2025-08-19","0"],["2025-08-20","0"],["2025-08-21","0"],["2025-08-22","0"],["2025-08-23","0"],["2025-08-24","0"],["2025-08-25","0"],["2025-08-26","0"],["2025-08-27","0"],["2025-08-28","0"],["2025-08-29","0"],["2025-08-30","0"],["2025-08-31","0"],["2025-09-01","0"],["2025-09-02","0"],["2025-09-03","0"],["2025-09-04","0"],["2025-09-05","0"],["2025-09-06","0"],["2025-09-07","0"],["2025-09-08","0"],["2025-09-09","0"],["2025-09-10","0"],["2025-09-11","0"],["2025-09-12","0"],["2025-09-13","0"],["2025-09-14","0"],["2025-09-15","0"],["2025-09-16","0"],["2025-09-17","0"],["2025-09-18","0"],["2025-09-19","0"],["2025-09-20","0"],["2025-09-21","0"],["2025-09-22","0"],["2025-09-23","0"],["2025-09-24","0"],["2025-09-25","0"],["2025-09-26","0"],["2025-09-27","0"],["2025-09-28","0"],["2025-09-29","0"],["2025-09-30","0"],["2025-10-01","0"],["2025-10-02","0"],["2025-10-03","0"],["2025-10-04","0"],["2025-10-05","0"],["2025-10-06","0"],["2025-10-07","0"],["2025-10-08","0"],["2025-10-09","0"],["2025-10-10","0"],["2025-10-11","0"],["2025-10-12","0"],["2025-10-13","0"],["2025-10-14","0"],["2025-10-15","0"],["2025-10-16","0"],["2025-10-17","0"],["2025-10-18","0"],["2025-10-19","0"],["2025-10-20","0"],["2025-10-21","0"],["2025-10-22","0"],["2025-10-23","0"],["2025-10-24","0"],["2025-10-25","0"],["2025-10-26","0"],["2025-10-27","0"],["2025-10-28","0"],["2025-10-29","0"],["2025-10-30","0"],["2025-10-31","0"],["2025-11-01","0"],["2025-11-02","0"],["2025-11-03","0"],["2025-11-04","0"],["2025-11-05","0"],["2025-11-06","0"],["2025-11-07","0"],["2025-11-08","0"],["2025-11-09","0"],["2025-11-10","0"],["2025-11-11","0"],["2025-11-12","0"],["2025-11-13","0"],["2025-11-14","0"],["2025-11-15","0"],["2025-11-16","0"],["2025-11-17","0"],["2025-11-18","0"],["2025-11-19","0"],["2025-11-20","0"],["2025-11-21","0"],["2025-11-22","0"],["2025-11-23","0"],["2025-11-24","0"],["2025-11-25","0"],["2025-11-26","0"],["2025-11-27","0"],["2025-11-28","0"],["2025-11-29","0"],["2025-11-30","0"],["2025-12-01","0"],["2025-12-02","0"],["2025-12-03","0"],["2025-12-04","0"],["2025-12-05","0"],["2025-12-06","0"],["2025-12-07","0"],["2025-12-08","0"],["2025-12-09","0"],["2025-12-10","0"],["2025-12-11","0"],["2025-12-12","0"],["2025-12-13","0"],["2025-12-14","0"],["2025-12-15","0"],["2025-12-16","0"],["2025-12-17","0"],["2025-12-18","0"],["2025-12-19","0"],["2025-12-20","0"],["2025-12-21","0"],["2025-12-22","0"],["2025-12-23","0"],["2025-12-24","0"],["2025-12-25","0"],["2025-12-26","0"],["2025-12-27","0"],["2025-12-28","0"],["2025-12-29","0"],["2025-12-30","0"],["2025-12-31","0"],["2026-01-01","0"],["2026-01-02","0"],["2026-01-03","0"],["2026-01-04","0"],["2026-01-05","0"],["2026-01-06","0"],["2026-01-07","0"],["2026-01-08","0"],["2026-01-09","0"],["2026-01-10","0"],["2026-01-11","0"],["2026-01-12","0"],["2026-01-13","0"],["2026-01-14","0"],["2026-01-15","0"],["2026-01-16","0"],["2026-01-17","0"],["2026-01-18","0"],["2026-01-19","0"],["2026-01-20","0"],["2026-01-21","0"],["2026-01-22","0"],["2026-01-23","0"],["2026-01-24","0"],["2026-01-25","0"],["2026-01-26","0"],["2026-01-27","0"],["2026-01-28","0"],["2026-01-29","0"],["2026-01-30","0"],["2026-01-31","0"],["2026-02-01","0"],["2026-02-02","0"],["2026-02-03","0"],["2026-02-04","0"],["2026-02-05","0"],["2026-02-06","0"],["2026-02-07","0"],["2026-02-08","0"],["2026-02-09","0"],["2026-02-10","0"],["2026-02-11","0"],["2026-02-12","0"],["2026-02-13","0"],["2026-02-14","0"],["2026-02-15","0"],["2026-02-16","0"],["2026-02-17","0"],["2026-02-18","0"],["2026-02-19","0"],["2026-02-20","0"],["2026-02-21","0"],["2026-02-22","0"],["2026-02-23","0"],["2026-02-24","0"],["2026-02-25","0"],["2026-02-26","0"],["2026-02-27","0"],["2026-02-28","0"],["2026-03-01","0"],["2026-03-02","0"],["2026-03-03","0"],["2026-03-04","0"],["2026-03-05","0"],["2026-03-06","0"],["2026-03-07","0"],["2026-03-08","0"],["2026-03-09","0"],["2026-03-10","0"],["2026-03-11","0"],["2026-03-12","0"],["2026-03-13","0"],["2026-03-14","0"],["2026-03-15","0"],["2026-03-16","0"],["2026-03-17","0"],["2026-03-18","0"],["2026-03-19","0"],["2026-03-20","0"],["2026-03-21","0"],["2026-03-22","0"],["2026-03-23","0"],["2026-03-24","0"],["2026-03-25","0"],["2026-03-26","0"],["2026-03-27","0"],["2026-03-28","0"],["2026-03-29","0"],["2026-03-30","0"],["2026-03-31","0"],["2026-04-01","0"],["2026-04-02","0"],["2026-04-03","0"],["2026-04-04","0"],["2026-04-05","0"],["2026-04-06","0"],["2026-04-07","0"],["2026-04-08","0"],["2026-04-09","0"],["2026-04-10","0"],["2026-04-11","0"],["2026-04-12","0"],["2026-04-13","0"],["2026-04-14","0"],["2026-04-15","0"],["2026-04-16","0"],["2026-04-17","0"],["2026-04-18","0"],["2026-04-19","0"],["2026-04-20","0"],["2026-04-21","0"],["2026-04-22","0"],["2026-04-23","0"],["2026-04-24","0"],["2026-04-25","0"],["2026-04-26","0"],["2026-04-27","0"],["2026-04-28","0"],["2026-04-29","0"],["2026-04-30","0"],["2026-05-01","0"],["2026-05-02","0"],["2026-05-03","0"],["2026-05-04","0"],["2026-05-05","0"],["2026-05-06","0"],["2026-05-07","0"],["2026-05-08","0"],["2026-05-09","0"],["2026-05-10","0"],["2026-05-11","0"],["2026-05-12","0"],["2026-05-13","0"],["2026-05-14","0"],["2026-05-15","0"],["2026-05-16","0"],["2026-05-17","1"],["2026-05-18","3"],["2026-05-19","0"],["2026-05-20","0"],["2026-05-21","0"],["2026-05-22","0"],["2026-05-23","0"],["2026-05-24","0"],["2026-05-25","0"],["2026-05-26","0"],["2026-05-27","0"],["2026-05-28","0"],["2026-05-29","0"],["2026-05-30","0"],["2026-05-31","0"],["2026-06-01","0"],["2026-06-02","0"],["2026-06-03","0"],["2026-06-04","0"],["2026-06-05","0"],["2026-06-06","0"],["2026-06-07","0"],["2026-06-08","0"],["2026-06-09","0"],["2026-06-10","0"],["2026-06-11","0"],["2026-06-12","1"],["2026-06-13","2"],["2026-06-14","0"],["2026-06-15","0"],["2026-06-16","4"],["2026-06-17","2"],["2026-06-18","0"],["2026-06-19","4"],["2026-06-20","0"],["2026-06-21","2"],["2026-06-22","2"],["2026-06-23","0"],["2026-06-24","0"],["2026-06-25","0"],["2026-06-26","0"],["2026-06-27","0"],["2026-06-28","1"],["2026-06-29","3"],["2026-06-30","0"],["2026-07-01","0"],["2026-07-02","0"],["2026-07-03","0"],["2026-07-04","1"],["2026-07-05","2"],["2026-07-06","0"],["2026-07-07","1"],["2026-07-08","2"],["2026-07-09","0"],["2026-07-10","4"],["2026-07-11","0"],["2026-07-12","2"],["2026-07-13","4"],["2026-07-14","3"],["2026-07-15","0"],["2026-07-16","1"],["2026-07-17","2"],["2026-07-18","0"],["2026-07-19","0"],["2026-07-20","0"],["2026-07-21","0"],["2026-07-22","0"],["2026-07-23","0"],["2026-07-24","0"],["2026-07-25","0"],["2026-07-26","0"],["2026-07-27","0"],["2026-07-28","0"],["2026-07-29","0"],["2026-07-30","0"],["2026-07-31","0"],["2026-08-01","0"],["2026-08-02","0"],["2026-08-03","2"],["2026-08-04","2"],["2026-08-05","1"],["2026-08-06","3"],["2026-08-07","4"],["2026-08-08","2"],["2026-08-09","0"],["2026-08-10","1"],["2026-08-11","2"],["2026-08-12","4"],["2026-08-13","4"]];
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-inner">
+      <p class="section-label reveal">Let's Connect</p>
+      <h2 class="section-title reveal">Open to opportunities<br/>in Brunei &amp; beyond.</h2>
+      <div class="contact-card reveal">
+        <p style="color:var(--silver);font-size:.95rem;line-height:1.75;">Security systems, IT operations, web development, consulting — I'd love to hear from you.</p>
+        <div class="contact-info">
+          <div class="contact-row"><span class="ico">✉</span> wafi.supri@outlook.com</div>
+          <div class="contact-row"><span class="ico">📞</span> +673-8901-909</div>
+          <div class="contact-row"><span class="ico">📍</span> Brunei Darussalam</div>
+          <div class="contact-row"><span class="ico">💼</span> linkedin.com/in/wafisupri</div>
+        </div>
+        <div class="contact-btns">
+          <a href="mailto:wafi.supri@outlook.com" class="btn btn-primary">Send Email</a>
+          <a href="https://github.com/wafisupri" class="btn btn-outline">GitHub</a>
+          <a href="https://linkedin.com/in/wafisupri" class="btn btn-outline">LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-      const COLORS = ['#111','#003d40','#006670','#00a8b5','#00f3ff'];
-      const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-      const DOW_LABELS = ['Mon','','Wed','','Fri','',''];
+<footer>
+  <p>Wafi Supri © 2026 &nbsp;·&nbsp; Security System Associate &nbsp;·&nbsp; Brunei Darussalam</p>
+</footer>
 
-      const levelMap = {};
-      DATA.forEach(([d,l]) => levelMap[d] = parseInt(l,10));
+<!-- THREE.JS 3D BACKGROUND -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
 
-      const firstDate = new Date(DATA[0][0] + 'T00:00:00');
-      const dow0 = (firstDate.getDay() + 6) % 7; 
-      firstDate.setDate(firstDate.getDate() - dow0);
-      const lastDate = new Date(DATA[DATA.length-1][0] + 'T00:00:00');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 32;
 
-      const columns = []; 
-      let cur = new Date(firstDate);
-      while (cur <= lastDate) {
-        const week = [];
-        for (let d = 0; d < 7; d++) {
-          const iso = cur.toISOString().slice(0,10);
-          week.push({ dateStr: iso, level: levelMap[iso] !== undefined ? levelMap[iso] : -1 });
-          cur.setDate(cur.getDate() + 1);
-        }
-        columns.push(week);
-      }
+  // Particles
+  const N = 2200;
+  const pos = new Float32Array(N * 3);
+  const col = new Float32Array(N * 3);
+  const c1 = new THREE.Color('#00c8f0');
+  const c2 = new THREE.Color('#6d28d9');
+  const c3 = new THREE.Color('#94a3b8');
+  for (let i = 0; i < N; i++) {
+    pos[i*3]   = (Math.random() - 0.5) * 130;
+    pos[i*3+1] = (Math.random() - 0.5) * 130;
+    pos[i*3+2] = (Math.random() - 0.5) * 90;
+    const t = Math.random();
+    const c = t < 0.35 ? c1 : t < 0.65 ? c2 : c3;
+    const a = 0.25 + Math.random() * 0.55;
+    col[i*3] = c.r * a; col[i*3+1] = c.g * a; col[i*3+2] = c.b * a;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ size: 0.32, vertexColors: true, transparent: true, opacity: 0.9, sizeAttenuation: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  scene.add(new THREE.Points(geo, mat));
 
-      const container = document.getElementById('heatmap-container');
-      const tooltip = document.getElementById('heatmap-tooltip');
+  // Wireframe objects
+  const addWire = (geo, x, y, z, s, hex, op) => {
+    const m = new THREE.MeshBasicMaterial({ color: hex, wireframe: true, transparent: true, opacity: op });
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z); mesh.scale.setScalar(s);
+    scene.add(mesh); return mesh;
+  };
+  const tk1 = addWire(new THREE.TorusKnotGeometry(2.2, 0.45, 90, 12, 2, 3), -20, 9, -12, 1.1, 0x00c8f0, 0.055);
+  const tk2 = addWire(new THREE.TorusKnotGeometry(2.2, 0.45, 90, 12, 3, 5), 22, -11, -18, 0.85, 0x6d28d9, 0.05);
+  const ico = addWire(new THREE.IcosahedronGeometry(4, 1), 5, 15, -20, 0.9, 0x00c8f0, 0.04);
+  const oct = addWire(new THREE.OctahedronGeometry(3, 0), -10, -18, -8, 0.8, 0x94a3b8, 0.04);
 
-      const labelCol = document.createElement('div');
-      labelCol.style.cssText = 'display:flex;flex-direction:column;margin-right:8px;margin-top:20px;gap:4px;';
-      DOW_LABELS.forEach(lbl => {
-        const el = document.createElement('div');
-        el.style.cssText = 'height:12px;line-height:12px;font-size:10px;font-family:"JetBrains Mono",monospace;color:#555;text-align:right;white-space:nowrap;';
-        el.textContent = lbl;
-        labelCol.appendChild(el);
-      });
-      container.appendChild(labelCol);
+  // Grid
+  const grid = new THREE.GridHelper(240, 45, 0x00c8f0, 0x0c1016);
+  grid.position.y = -28; grid.material.opacity = 0.1; grid.material.transparent = true;
+  scene.add(grid);
 
-      columns.forEach((week, ci) => {
-        const colWrapper = document.createElement('div');
-        colWrapper.style.cssText = 'display:flex;flex-direction:column;gap:4px;position:relative;';
-        
-        const firstDay = week.find(d => d.level >= 0 || true);
-        const dt = new Date(firstDay.dateStr + 'T00:00:00');
-        let mLabel = '';
-        if (ci === 0) mLabel = MONTH_NAMES[dt.getMonth()];
-        else {
-          const prev = new Date(columns[ci-1][0].dateStr + 'T00:00:00');
-          if (dt.getMonth() !== prev.getMonth()) mLabel = MONTH_NAMES[dt.getMonth()];
-        }
-        
-        const monthEl = document.createElement('div');
-        monthEl.style.cssText = 'height:16px;line-height:16px;font-size:10px;font-family:"JetBrains Mono",monospace;color:#777;white-space:nowrap;position:absolute;top:-20px;left:0;';
-        monthEl.textContent = mLabel;
-        colWrapper.appendChild(monthEl);
+  let mx = 0, my = 0, sy = 0;
+  document.addEventListener('mousemove', e => { mx = (e.clientX / innerWidth - 0.5) * 2; my = (e.clientY / innerHeight - 0.5) * 2; });
+  window.addEventListener('scroll', () => { sy = scrollY; });
+  window.addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
 
-        week.forEach(d => {
-          const cell = document.createElement('div');
-          cell.className = 'heatmap-cell';
-          cell.style.width = '12px';
-          cell.style.height = '12px';
-          cell.style.borderRadius = '3px';
-          if (d.level === -1) {
-            cell.style.background = 'transparent';
-            cell.style.cursor = 'default';
-          } else {
-            let color = COLORS[Math.min(d.level, 4)];
-            cell.style.background = color;
-            cell.style.border = '1px solid rgba(255,255,255,0.05)';
-            if (d.level > 0) cell.style.boxShadow = `0 0 6px ${color}80`;
+  let t = 0;
+  (function loop() {
+    requestAnimationFrame(loop);
+    t += 0.004;
+    scene.children[0].rotation.y = t * 0.035 + mx * 0.04;
+    scene.children[0].rotation.x = t * 0.018 + my * 0.025;
+    tk1.rotation.x = t * 0.28; tk1.rotation.y = t * 0.18;
+    tk2.rotation.x = -t * 0.19; tk2.rotation.z = t * 0.14;
+    ico.rotation.x = t * 0.22; ico.rotation.z = t * 0.16;
+    oct.rotation.y = t * 0.3; oct.rotation.x = t * 0.12;
+    camera.position.x += (mx * 2.5 - camera.position.x) * 0.035;
+    camera.position.y += (-my * 1.8 - sy * 0.008 - camera.position.y) * 0.035;
+    renderer.render(scene, camera);
+  })();
+})();
 
-            cell.addEventListener('mouseenter', (e) => {
-              tooltip.style.display = 'block';
-              tooltip.textContent = `${d.level} contributions on ${d.dateStr}`;
-              const r = cell.getBoundingClientRect();
-              tooltip.style.left = (r.left + window.scrollX - tooltip.offsetWidth/2 + 6) + 'px';
-              tooltip.style.top = (r.top + window.scrollY - 30) + 'px';
-            });
-            cell.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
-          }
-          colWrapper.appendChild(cell);
-        });
-        container.appendChild(colWrapper);
-      });
-    })();
-  </script>
+// Scroll reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) { setTimeout(() => e.target.classList.add('visible'), i * 70); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Active nav
+const secs = document.querySelectorAll('section[id]');
+const links = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if (scrollY >= s.offsetTop - 220) cur = s.id; });
+  links.forEach(a => { a.classList.toggle('active', a.getAttribute('href') === '#' + cur); });
+});
+</script>
 </body>
 </html>
